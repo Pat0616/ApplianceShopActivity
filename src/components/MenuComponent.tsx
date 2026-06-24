@@ -2,28 +2,33 @@
 import { useState } from 'react'
 
 interface MenuProps {
-  id: number;
   name: string
   price: number
   rating: number
   imgLink: string
-  addToCart: (name: string, price: number, ) => void
-  decreaseCart : (id: number, quantity: number) => void
+  description: string
+  category: string
+  onAddToCart: (quantity: number) => void
 }
 
-function MenuComponent({ id, name, price, rating, imgLink, addToCart, decreaseCart }: MenuProps) {
+function MenuComponent({category, description, name, price, rating, imgLink, onAddToCart }: MenuProps) {
   const [quantity, setQuantity] = useState(0)
 
-  const CartAddManager = () =>{
-    setQuantity(prev => prev+1);
-    addToCart(name, price);
+  const handleDecrement = () => {
+    if (quantity > 0) {
+      setQuantity(quantity - 1)
+    }
   }
 
-  const CartDecreaseManager = () =>
-  {
-    if(quantity === 0) return;
-    setQuantity(prev => prev-1);
-    decreaseCart(id, 1); 
+  const handleIncrement = () => {
+    setQuantity(quantity + 1)
+  }
+
+  const handleAddToCart = () => {
+    if (quantity > 0) {
+      onAddToCart(quantity)
+      setQuantity(0)
+    }
   }
 
   return (
@@ -35,25 +40,29 @@ function MenuComponent({ id, name, price, rating, imgLink, addToCart, decreaseCa
         <h3 className='menu-name'>{name}</h3>
         <p className='menu-price'>${price.toFixed(2)}</p>
         <p className='menu-rating'>Rating: {rating}/5</p>
+        <p className='menu-rating'>Category: {category}</p>
       </div>
       <div className='menu-quantity-controls'>
         <button
           className='menu-qty-button'
-          onClick={CartDecreaseManager}
+          onClick={handleDecrement}
+          disabled={quantity === 0}
         >
           −
         </button>
         <span className='menu-qty-display'>{quantity}</span>
-        <button className='menu-qty-button'
-         onClick={CartAddManager} >
+        <button className='menu-qty-button' onClick={handleIncrement}>
           +
         </button>
       </div>
+
+      
       <button
         className='menu-add-button'
-       
+        onClick={handleAddToCart}
+        disabled={quantity === 0}
       >
-        Add {quantity > 0 ? `(${quantity})` : ''} to order
+        {quantity > 0 ? `Add ${quantity} to order` : 'Select quantity'}
       </button>
     </article>
   )

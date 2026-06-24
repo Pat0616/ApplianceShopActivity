@@ -1,6 +1,6 @@
 ﻿import './App.css'
 import MenuComponent from './components/MenuComponent'
-import {useState} from 'react'
+import { useState, useEffect } from 'react'
 
 interface MenuItem {
   id: number
@@ -8,6 +8,8 @@ interface MenuItem {
   price: number
   rating: number
   imgLink: string
+  description: string
+  category: string
 }
 
 interface CartContents {
@@ -15,45 +17,113 @@ interface CartContents {
   name: string
   price: number
   quantity: number
+  description: string
+  category: string
 }
 
 const menuItems: MenuItem[] = [
   {
     id: 1,
-    name: 'River Spot',
-    price: 100,
-    rating: 5,
-    imgLink: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80'
+    name: 'Washing Machine',
+    price: 200,
+    rating: 4.5,
+    imgLink: './homeappliance1.jpg',
+    description: '',
+    category: 'Home Appliances'
   },
   {
     id: 2,
-    name: 'Cold Plains',
-    price: 250,
-    rating: 5,
-    imgLink: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80'
+    name: 'Refrigiratior',
+    price: 500,
+    rating: 4,
+    imgLink: './homeappliance2.jpg',
+    description: '',
+    category: 'Home Appliances'
   },
   {
     id: 3,
-    name: 'Great Plains',
-    price: 170,
-    rating: 5,
-    imgLink: 'https://images.unsplash.com/photo-1481833761820-0509d3217039?auto=format&fit=crop&w=800&q=80'
+    name: 'Vaccuum Cleaner',
+    price: 150,
+    rating: 4.8,
+    imgLink: './homeappliance3.jpg',
+    description: '',
+    category: 'Home Appliances'
   },
   {
     id: 4,
-    name: 'Grassy Plains',
-    price: 80,
+    name: 'Air Conditioner',
+    price: 650,
+    rating: 4,
+    imgLink: './homeappliance4.jpg',
+    description: '',
+    category: 'Home Appliances'
+  },
+  {
+    id: 5,
+    name: 'Microwave',
+    price: 150,
     rating: 5,
-    imgLink: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80'
+    imgLink: './kitappliance1.jpg',
+    description: '',
+    category: 'Kitchen Appliances'
+  },
+  {
+    id: 6,
+    name: 'Electric Kettle',
+    price: 40,
+    rating: 4.2,
+    imgLink: './kitappliance2.jpg',
+    description: '',
+    category: 'Kitchen Appliances'
+  },
+  {
+    id: 7,
+    name: 'Air Fryer',
+    price: 400,
+    rating: 4.2,
+    imgLink: './kitappliance3.jpg',
+    description: '',
+    category: 'Kitchen Appliances'
+  },
+  {
+    id: 8,
+    name: 'Oven',
+    price: 600,
+    rating: 4,
+    imgLink: './kitappliance4.jpg',
+    description: '',
+    category: 'Kitchen Appliances'
+  },
+  {
+    id: 9,
+    name: 'Smart Watch',
+    price: 120,
+    rating: 4.2,
+    imgLink: './gadgets1.jpg',
+    description: '',
+    category: 'Gadgets'
+  },
+  {
+    id: 10,
+    name: 'Smart Phone',
+    price: 200,
+    rating: 4.2,
+    imgLink: './gadgets2.jpg',
+    description: '',
+    category: 'Gadgets'
   }
 ]
 
 function App() {
   const [cartList, setCartList] = useState<CartContents[]>([])
+  const [completedList, setCompletedList] = useState<CartContents[]>([]);
+  const [cartisOpen, setCartisOpen] = useState<boolean>(false)
+  const [category, setCategory] = useState<string>('')
 
   const addToCart = (item: MenuItem, quantity: number) => {
     setCartList(prev => {
       const existingItem = prev.find(cartItem => cartItem.id === item.id)
+
       if (existingItem) {
         return prev.map(cartItem =>
           cartItem.id === item.id
@@ -61,90 +131,178 @@ function App() {
             : cartItem
         )
       }
-      return [...prev, { id: item.id, name: item.name, price: item.price, quantity }]
+
+      return [
+        ...prev,
+        {
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          description: item.description,
+          category: item.category,
+          quantity
+        }
+      ]
     })
+
+    if (!cartisOpen) {
+      setCartisOpen(true)
+    }
   }
 
+  useEffect(() => {
+    if (cartList.length === 0) {
+      setCartisOpen(false)
+    }
+  }, [cartList])
 
-  const removeFromCart = (id: number, quantity: number) => {
-  if (quantity !== 1) {
+  const updateQuantity = (id: number, delta: number) => {
     setCartList(prev =>
-      prev.map(cartItem =>
-        cartItem.id === id
-          ? { ...cartItem, quantity: cartItem.quantity - 1 }
-          : cartItem
-      )
+      prev
+        .map(cartItem =>
+          cartItem.id === id
+            ? { ...cartItem, quantity: cartItem.quantity + delta }
+            : cartItem
+        )
+        .filter(cartItem => cartItem.quantity > 0)
     )
-    return
   }
 
-  setCartList(prev => prev.filter(cartItem => cartItem.id !== id))
-}
+  const removeFromCart = (id: number) => {
+    setCartList(prev => prev.filter(cartItem => cartItem.id !== id))
+  }
 
-  const totalItems = cartList.reduce((sum, cartItem) => sum + cartItem.quantity, 0)
-  const grandTotal = cartList.reduce((sum, cartItem) => sum + cartItem.price * cartItem.quantity, 0)
+  const ClickCart = () => {
+    if (cartList.length === 0) return
+    setCartisOpen(prev => !prev)
+  }
+
+  const totalItems = cartList.reduce(
+    (sum, cartItem) => sum + cartItem.quantity,
+    0
+  )
+
+  const grandTotal = cartList.reduce(
+    (sum, cartItem) => sum + cartItem.price * cartItem.quantity,
+    0
+  )
+
+  // FILTER ITEMS BASED ON SELECTED CATEGORY
+  const filteredItems =
+    category === ''
+      ? menuItems
+      : menuItems.filter(item => item.category === category)
 
   return (
     <div className='app'>
       <header className='hero'>
-        <div>
-          <h1>Plains Menu</h1>
-          <p>Choose your favorites, add them to the order, and review the cart.</p>
+        <div className='hero3'>
+          <h2>Patrick Electronics Shop</h2>
+          <p>
+            Choose your favorites, add them to the order, and review the cart.
+          </p>
+
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value=''>All</option>
+            <option value='Gadgets'>Gadgets</option>
+            <option value='Home Appliances'>Home Appliances</option>
+            <option value='Kitchen Appliances'>Kitchen Appliances</option>
+          </select>
         </div>
-        
+
+        <div className='hero2'>
+          <h2>Home</h2>
+          <h2 className='cartbutton' onClick={ClickCart}>
+            Cart [{cartList.length}]
+          </h2>
+        </div>
       </header>
 
       <main className='content'>
         <section className='allfoodgrid'>
-          {menuItems.map(item => (
+          {filteredItems.map(item => (
             <MenuComponent
               key={item.id}
-              id = {item.id}
               name={item.name}
               price={item.price}
               rating={item.rating}
               imgLink={item.imgLink}
-              addToCart={() => addToCart(item, 1)}
-              decreaseCart={removeFromCart}
+              description={item.description}
+              category={item.category}
+              onAddToCart={(quantity) => addToCart(item, quantity)}
             />
           ))}
         </section>
 
-        <aside className='cart-panel'>
-          <h2>Order Summary</h2>
+        {cartisOpen && (
+          <aside className='cart-panel'>
+            <h2>Order Summary 🛒</h2>
 
-          {cartList.length === 0 ? (
-            <p className='empty-cart'>Your order is empty. Add a menu item to start.</p>
-          ) : (
-            <div className='cart-list'>
-              {cartList.map(cartItem => (
-                <div key={cartItem.id} className='cart-item'>
-                  <div className='cart-item-info'>
-                    <h3>{cartItem.name}</h3>
-                    <p>${cartItem.price.toFixed(2)} each</p>
-                    <p>Quantity: {cartItem.quantity}</p>
+            {cartList.length === 0 ? (
+              <p className='empty-cart'>
+                Your order is empty. Add a menu item to start.
+              </p>
+            ) : (
+              <div className='cart-list'>
+                {cartList.map(cartItem => (
+                  <div key={cartItem.id} className='cart-item'>
+                    <div className='cart-item-info'>
+                      <h3>{cartItem.name}</h3>
+                      <p>${cartItem.price.toFixed(2)} each</p>
+                    </div>
+
+                    <div className='cart-item-controls'>
+                      <button
+                        onClick={() => updateQuantity(cartItem.id, -1)}
+                        className='cart-button'
+                      >
+                        −
+                      </button>
+
+                      <span className='cart-qty'>
+                        {cartItem.quantity}
+                      </span>
+
+                      <button
+                        onClick={() => updateQuantity(cartItem.id, 1)}
+                        className='cart-button'
+                      >
+                        +
+                      </button>
+
+                      <span className='cart-subtotal'>
+                        $
+                        {(cartItem.price * cartItem.quantity).toFixed(2)}
+                      </span>
+                    </div>
                   </div>
-                  
-                  
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
 
-          <div className='order-footer'>
-            <div className='order-row'>
-              <span>Total items</span>
-              <strong>{totalItems}</strong>
+            <div className='order-footer'>
+              <div className='order-row'>
+                <span>Total items</span>
+                <strong>{totalItems}</strong>
+              </div>
+
+              <div className='order-row'>
+                <span>Grand total</span>
+                <strong>${grandTotal.toFixed(2)}</strong>
+              </div>
+
+              <button
+                className='checkout-button'
+                disabled={cartList.length === 0}
+              >
+                Place Order
+              </button>
             </div>
-            <div className='order-row'>
-              <span>Grand total</span>
-              <strong>${grandTotal.toFixed(2)}</strong>
-            </div>
-            <button className='checkout-button' disabled={cartList.length === 0}>
-              Place Order
-            </button>
-          </div>
-        </aside>
+          </aside>
+        )}
       </main>
     </div>
   )
