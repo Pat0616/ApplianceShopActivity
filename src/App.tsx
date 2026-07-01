@@ -9,7 +9,8 @@ interface MenuItem {
   rating: number
   imgLink: string
   description: string
-  category: string
+  category: string,
+  stock: number;
 }
 
 interface CartContents {
@@ -19,6 +20,7 @@ interface CartContents {
   quantity: number
   description: string
   category: string
+  stock: number;
 }
 
 const menuItems: MenuItem[] = [
@@ -29,7 +31,8 @@ const menuItems: MenuItem[] = [
     rating: 4.5,
     imgLink: './homeappliance1.jpg',
     description: '',
-    category: 'Home Appliances'
+    category: 'Home Appliances',
+    stock: 10
   },
   {
     id: 2,
@@ -38,7 +41,8 @@ const menuItems: MenuItem[] = [
     rating: 4,
     imgLink: './homeappliance2.jpg',
     description: '',
-    category: 'Home Appliances'
+    category: 'Home Appliances',
+    stock: 2
   },
   {
     id: 3,
@@ -47,7 +51,8 @@ const menuItems: MenuItem[] = [
     rating: 4.8,
     imgLink: './homeappliance3.jpg',
     description: '',
-    category: 'Home Appliances'
+    category: 'Home Appliances',
+    stock: 5
   },
   {
     id: 4,
@@ -56,7 +61,8 @@ const menuItems: MenuItem[] = [
     rating: 4,
     imgLink: './homeappliance4.jpg',
     description: '',
-    category: 'Home Appliances'
+    category: 'Home Appliances',
+    stock: 15
   },
   {
     id: 5,
@@ -65,7 +71,8 @@ const menuItems: MenuItem[] = [
     rating: 5,
     imgLink: './kitappliance1.jpg',
     description: '',
-    category: 'Kitchen Appliances'
+    category: 'Kitchen Appliances',
+    stock: 24
   },
   {
     id: 6,
@@ -74,7 +81,8 @@ const menuItems: MenuItem[] = [
     rating: 4.2,
     imgLink: './kitappliance2.jpg',
     description: '',
-    category: 'Kitchen Appliances'
+    category: 'Kitchen Appliances',
+    stock: 18
   },
   {
     id: 7,
@@ -83,7 +91,8 @@ const menuItems: MenuItem[] = [
     rating: 4.2,
     imgLink: './kitappliance3.jpg',
     description: '',
-    category: 'Kitchen Appliances'
+    category: 'Kitchen Appliances',
+    stock: 11
   },
   {
     id: 8,
@@ -92,7 +101,8 @@ const menuItems: MenuItem[] = [
     rating: 4,
     imgLink: './kitappliance4.jpg',
     description: '',
-    category: 'Kitchen Appliances'
+    category: 'Kitchen Appliances',
+    stock: 0
   },
   {
     id: 9,
@@ -101,7 +111,8 @@ const menuItems: MenuItem[] = [
     rating: 4.2,
     imgLink: './gadgets1.jpg',
     description: '',
-    category: 'Gadgets'
+    category: 'Gadgets',
+    stock: 30
   },
   {
     id: 10,
@@ -110,7 +121,8 @@ const menuItems: MenuItem[] = [
     rating: 4.2,
     imgLink: './gadgets2.jpg',
     description: '',
-    category: 'Gadgets'
+    category: 'Gadgets',
+    stock: 25
   }
 ]
 
@@ -127,7 +139,10 @@ function App() {
       if (existingItem) {
         return prev.map(cartItem =>
           cartItem.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + quantity }
+            ? { ...cartItem, quantity: Math.min(
+                cartItem.quantity + quantity,
+                cartItem.stock
+              ) }
             : cartItem
         )
       }
@@ -140,6 +155,7 @@ function App() {
           price: item.price,
           description: item.description,
           category: item.category,
+          stock: item.stock,
           quantity
         }
       ]
@@ -232,6 +248,7 @@ function App() {
               imgLink={item.imgLink}
               description={item.description}
               category={item.category}
+              stock={item.stock}
               onAddToCart={(quantity) => addToCart(item, quantity)}
             />
           ))}

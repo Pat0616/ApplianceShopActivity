@@ -1,0 +1,21 @@
+.stock-display
+{
+width: 6rem;
+background-color: #63ff87;
+border-radius: 8px;
+}
+
+
+.stock-display-low
+{
+    width: 6rem;
+    background-color: #e1ff34;
+    border-radius: 8px;
+}
+
+.stock-display-out
+{
+    width: 6rem;
+    background-color: hsl(354, 79%, 72%);
+    border-radius: 8px;
+}

@@ -1,5 +1,6 @@
 ﻿import './menu.css'
 import { useState } from 'react'
+import StockDisplayComponent from './StockDisplayComponent'
 
 interface MenuProps {
   name: string
@@ -8,10 +9,11 @@ interface MenuProps {
   imgLink: string
   description: string
   category: string
+  stock: number
   onAddToCart: (quantity: number) => void
 }
 
-function MenuComponent({category, description, name, price, rating, imgLink, onAddToCart }: MenuProps) {
+function MenuComponent({category, description, stock, name, price, rating, imgLink, onAddToCart }: MenuProps) {
   const [quantity, setQuantity] = useState(0)
 
   const handleDecrement = () => {
@@ -21,6 +23,7 @@ function MenuComponent({category, description, name, price, rating, imgLink, onA
   }
 
   const handleIncrement = () => {
+    if(quantity < stock)
     setQuantity(quantity + 1)
   }
 
@@ -41,6 +44,7 @@ function MenuComponent({category, description, name, price, rating, imgLink, onA
         <p className='menu-price'>${price.toFixed(2)}</p>
         <p className='menu-rating'>Rating: {rating}/5</p>
         <p className='menu-rating'>Category: {category}</p>
+        <StockDisplayComponent stock={stock}></StockDisplayComponent>
       </div>
       <div className='menu-quantity-controls'>
         <button
