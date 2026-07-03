@@ -1,0 +1,109 @@
+/* Dark background behind the popup */
+.add-product-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 1000;
+}
+
+/* Popup container */
+.add-product-container {
+  width: 420px;
+  max-width: 90%;
+
+  background: white;
+  border-radius: 12px;
+
+  padding: 25px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* Title */
+.add-product-container h2 {
+  margin: 0;
+  text-align: center;
+  color: #222;
+}
+
+/* Inputs */
+.add-product-container input,
+.add-product-container select,
+.add-product-container textarea {
+  width: 100%;
+  padding: 10px 12px;
+
+  font-size: 15px;
+
+  border: 1px solid #ccc;
+  border-radius: 8px;
+
+  outline: none;
+  transition: 0.2s;
+
+  box-sizing: border-box;
+}
+
+.add-product-container textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Focus effect */
+.add-product-container input:focus,
+.add-product-container select:focus,
+.add-product-container textarea:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.4);
+}
+
+/* Buttons */
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.button-group button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+
+  font-size: 15px;
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+/* Cancel button */
+.button-group button:first-child {
+  background: #dcdcdc;
+  color: #333;
+}
+
+.button-group button:first-child:hover {
+  background: #c8c8c8;
+}
+
+/* Add Product button */
+.button-group button:last-child {
+  background: #28a745;
+  color: white;
+}
+
+.button-group button:last-child:hover {
+  background: #218838;
+}

@@ -55,7 +55,7 @@ function MenuComponent({category, description, stock, name, price, rating, imgLi
           −
         </button>
         <span className='menu-qty-display'>{quantity}</span>
-        <button className='menu-qty-button' onClick={handleIncrement}>
+        <button className='menu-qty-button' onClick={handleIncrement} disabled={stock===0}>
           +
         </button>
       </div>

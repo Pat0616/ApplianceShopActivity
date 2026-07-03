@@ -9,13 +9,13 @@ border-radius: 8px;
 .stock-display-low
 {
     width: 6rem;
-    background-color: #e1ff34;
+    background-color: #f22c2c;
     border-radius: 8px;
 }
 
 .stock-display-out
 {
     width: 6rem;
-    background-color: hsl(354, 79%, 72%);
+    background-color: hsl(0, 0%, 36%);
     border-radius: 8px;
 }

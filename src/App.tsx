@@ -1,4 +1,5 @@
 ﻿import './App.css'
+import AddProductComponent from './components/AddProductComponent'
 import MenuComponent from './components/MenuComponent'
 import { useState, useEffect } from 'react'
 
@@ -23,7 +24,7 @@ interface CartContents {
   stock: number;
 }
 
-const menuItems: MenuItem[] = [
+const initialMenuItems: MenuItem[] = [
   {
     id: 1,
     name: 'Washing Machine',
@@ -132,39 +133,45 @@ function App() {
   const [cartisOpen, setCartisOpen] = useState<boolean>(false)
   const [category, setCategory] = useState<string>('')
 
-  const addToCart = (item: MenuItem, quantity: number) => {
-    setCartList(prev => {
-      const existingItem = prev.find(cartItem => cartItem.id === item.id)
 
-      if (existingItem) {
-        return prev.map(cartItem =>
-          cartItem.id === item.id
-            ? { ...cartItem, quantity: Math.min(
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(initialMenuItems);
+  const [showAddProduct, setShowAddProduct] = useState(false)
+const addToCart = (item: MenuItem, quantity: number) => {
+  if (item.stock === 0) return
+
+  setCartList(prev => {
+    const existingItem = prev.find(cartItem => cartItem.id === item.id)
+
+    if (existingItem) {
+      return prev.map(cartItem =>
+        cartItem.id === item.id
+          ? {
+              ...cartItem,
+              quantity: Math.min(
                 cartItem.quantity + quantity,
-                cartItem.stock
-              ) }
-            : cartItem
-        )
-      }
-
-      return [
-        ...prev,
-        {
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          description: item.description,
-          category: item.category,
-          stock: item.stock,
-          quantity
-        }
-      ]
-    })
-
-    if (!cartisOpen) {
-      setCartisOpen(true)
+                item.stock
+              )
+            }
+          : cartItem
+      )
     }
-  }
+
+    return [
+      ...prev,
+      {
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        description: item.description,
+        category: item.category,
+        stock: item.stock,
+        quantity: Math.min(quantity, item.stock)
+      }
+    ]
+  })
+
+  if (!cartisOpen) setCartisOpen(true)
+}
 
   useEffect(() => {
     if (cartList.length === 0) {
@@ -172,17 +179,25 @@ function App() {
     }
   }, [cartList])
 
-  const updateQuantity = (id: number, delta: number) => {
-    setCartList(prev =>
-      prev
-        .map(cartItem =>
-          cartItem.id === id
-            ? { ...cartItem, quantity: cartItem.quantity + delta }
-            : cartItem
-        )
-        .filter(cartItem => cartItem.quantity > 0)
-    )
-  }
+ const updateQuantity = (id: number, delta: number) => {
+  setCartList(prev =>
+    prev
+      .map(cartItem => {
+        const menuItem = menuItems.find(i => i.id === id)!
+
+        return cartItem.id === id
+          ? {
+              ...cartItem,
+              quantity: Math.min(
+                Math.max(cartItem.quantity + delta, 0),
+                menuItem.stock
+              )
+            }
+          : cartItem
+      })
+      .filter(cartItem => cartItem.quantity > 0)
+  )
+}
 
   const removeFromCart = (id: number) => {
     setCartList(prev => prev.filter(cartItem => cartItem.id !== id))
@@ -202,6 +217,47 @@ function App() {
     (sum, cartItem) => sum + cartItem.price * cartItem.quantity,
     0
   )
+
+
+  const placeOrder = () => {
+  setMenuItems(prev =>
+    prev.map(item => {
+      const cartItem = cartList.find(c => c.id === item.id)
+
+      if (!cartItem) return item
+
+      return {
+        ...item,
+        stock: item.stock - cartItem.quantity
+      }
+    })
+  )
+
+  setCartList([])
+}
+
+const addProduct = (
+  name: string,
+  category: string,
+  price: number,
+  rating: number,
+  imgLink: string,
+  description: string,
+  stock: number
+) => {
+  const newProduct: MenuItem = {
+    id: Date.now(), // simple unique id
+    name,
+    category,
+    price,
+    rating,
+    imgLink,
+    description,
+    stock
+  }
+
+  setMenuItems(prev => [...prev, newProduct])
+}
 
   // FILTER ITEMS BASED ON SELECTED CATEGORY
   const filteredItems =
@@ -230,7 +286,9 @@ function App() {
         </div>
 
         <div className='hero2'>
-          <h2>Home</h2>
+          <h2 className='cartbutton' onClick={() => setShowAddProduct(true)}
+          >Add Product</h2>
+        
           <h2 className='cartbutton' onClick={ClickCart}>
             Cart [{cartList.length}]
           </h2>
@@ -314,6 +372,7 @@ function App() {
               <button
                 className='checkout-button'
                 disabled={cartList.length === 0}
+                onClick={placeOrder}
               >
                 Place Order
               </button>
@@ -321,6 +380,15 @@ function App() {
           </aside>
         )}
       </main>
+
+
+
+
+      <AddProductComponent
+  isOpen={showAddProduct}
+  onClose={() => setShowAddProduct(false)}
+  addProduct={addProduct}
+/>
     </div>
   )
 }
